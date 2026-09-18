@@ -703,6 +703,8 @@ public partial class CustomView : UserControl
             "<=" => 9,
             "==" => 9,
             "!=" => 9,
+            "has" => 9,
+            "hasnot" or "nothas" => 9,
             "&&" => 4,
             "||" => 3,
             _ => throw new Exception($"Unknown operator: '{s}'"),
@@ -804,6 +806,16 @@ public partial class CustomView : UserControl
         return false;
     }
 
+    private static bool HasKey(object? o1, object? o2)
+    {
+        var key = o2 as string ?? throw new Exception($"'{o2}' is not a string");
+
+        if (!GetObject(o1, out var map))
+            return false;
+
+        return map.ContainsKey(key);
+    }
+
     class TreeExpression : IExpression
     {
         public required int Precedence { get; set; }
@@ -824,6 +836,8 @@ public partial class CustomView : UserControl
                     "<=" => Compare(value, token, exprValue),
                     "==" => Compare(value, token, exprValue),
                     "!=" => Compare(value, token, exprValue),
+                    "has" => HasKey(value, exprValue),
+                    "hasnot" or "nothas" => !HasKey(value, exprValue),
                     "&&" => IsTruthy(value) && IsTruthy(exprValue),
                     "||" => IsTruthy(value) || IsTruthy(exprValue),
                     _ => throw new Exception(),
