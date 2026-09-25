@@ -8,7 +8,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        this.Width = 1100;
+        this.Width = 1200;
         this.Height = 780;
     }
 }

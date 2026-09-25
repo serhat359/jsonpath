@@ -139,11 +139,17 @@ public partial class CustomView : UserControl
         {
             RerenderJson();
         };
+        wordWrapCheckBox.IsCheckedChanged += (sender, eventArgs) =>
+        {
+            richTextBox.WordWrap = wordWrapCheckBox.IsChecked ?? false;
+            richTextBox2.WordWrap = wordWrapCheckBox.IsChecked ?? false;
+        };
     }
 
     private static void SetJsonLanguage(AvaloniaEdit.TextEditor editor)
     {
         editor.Foreground = Brushes.White;
+        editor.WordWrap = false;
 
         var _registryOptions = new RegistryOptions(ThemeName.DarkPlus);
         var _textMateInstallation = editor.InstallTextMate(_registryOptions);
@@ -421,6 +427,10 @@ public partial class CustomView : UserControl
                         }
                     }
                     return [ConvertToSorted(counts)];
+                }
+            case "jp":
+                {
+                    return elements.OfType<string>().Select(s => Deserialize(s)).ToList();
                 }
         }
         throw new Exception($"Unknown directive: '{type}'");

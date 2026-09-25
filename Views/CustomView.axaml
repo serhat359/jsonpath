@@ -43,8 +43,9 @@
 			</Border>
 
 			<Label    Name="errorMessage" Grid.Row="1" Grid.Column="0" TextElement.Foreground="Red">This is an error message</Label>
-			<TextBox  Name="jsonPathTextBox" Grid.Row="1" Grid.Column="1" Margin="0,10,0,0" PlaceholderText="$.store[*].books[?(@.id > 5 &amp;&amp; @ has &#34;name&#34;)].author%c%k%u%kc%uc"></TextBox>
+			<TextBox  Name="jsonPathTextBox" Grid.Row="1" Grid.Column="1" Margin="0,10,0,0" PlaceholderText="$.store[*].books[?(@.id > 5 &amp;&amp; @ has &#34;name&#34;)].author%c%k%u%kc%uc%jp"></TextBox>
 			<CheckBox Name="nullIfNotExistentCheckBox" Grid.Row="2" Grid.Column="1" Margin="0,10,0,0">Non existent property as null</CheckBox>
 			<CheckBox Name="ignoreNullCheckBox" Grid.Row="3" Grid.Column="1">Ignore null</CheckBox>
+			<CheckBox Name="wordWrapCheckBox" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Right">Word wrap</CheckBox>
 		</Grid>
 </UserControl>
