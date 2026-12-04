@@ -266,7 +266,7 @@ public partial class CustomView : UserControl
         while (i < s.Length)
         {
             char c = s[i];
-            if (c == '.' || c == '%')
+            if (c == '.')
             {
                 int start = i++;
                 if (s[i] == '[')
@@ -282,6 +282,14 @@ public partial class CustomView : UserControl
                         i++;
                     parts.Add(s[start..i]);
                 }
+                continue;
+            }
+            if (c == '%')
+            {
+                int start = i++;
+                while (i < s.Length && (s[i] is '_' or '(' or ')' || IsLetter(s[i]) || IsDigit(s[i])))
+                    i++;
+                parts.Add(s[start..i]);
                 continue;
             }
             if (c == '[')
@@ -344,9 +352,22 @@ public partial class CustomView : UserControl
         }
     }
 
+    private static object? GetItemProperty(string property, object? item)
+    {
+        if (item == null)
+            return null;
+        else if (GetObject(item, out var map) && map.TryGetValue(property, out var value))
+            return value;
+        else
+            return null;
+    }
+
     private static IEnumerable<object?> ApplyDirective(string type, IEnumerable<object?> elements, bool ignoreNull)
     {
-        switch (type)
+        var i = type.IndexOf('(');
+        var typePart = i >= 0 ? type[..i] : type;
+        var rest = i >= 0 ? type[i..] : "";
+        switch (typePart)
         {
             case "c":
                 {
@@ -431,6 +452,22 @@ public partial class CustomView : UserControl
             case "jp":
                 {
                     return elements.OfType<string>().Select(s => Deserialize(s)).ToList();
+                }
+            case "o":
+                {
+                    if (rest == "")
+                        return elements.Order();
+
+                    var propName = rest[1..^1];
+                    return elements.OrderBy(x => GetItemProperty(propName, x));
+                }
+            case "od":
+                {
+                    if (rest == "")
+                        return elements.OrderDescending();
+
+                    var propName = rest[1..^1];
+                    return elements.OrderByDescending(x => GetItemProperty(propName, x));
                 }
         }
         throw new Exception($"Unknown directive: '{type}'");
